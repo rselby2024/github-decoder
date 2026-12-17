@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Decoder — Beta 0.1</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/print.css" media="print" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Persistent Repository Header (shown after a repo is loaded) -->
+    <header id="repo-header" class="repo-header hidden" aria-label="Active repository">
+      <div class="repo-header__identity">
+        <span class="brand-mark">GitHub Decoder</span>
+        <span class="divider" aria-hidden="true">/</span>
+        <h1 id="header-repo-name" class="repo-header__name">owner/repository</h1>
+        <span id="header-branch" class="meta-pill">branch: —</span>
+        <span id="header-updated" class="meta-pill">updated: —</span>
+      </div>
+      <div class="repo-header__actions">
+        <a id="header-github-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+          Open on GitHub
+        </a>
+        <button id="btn-change-repo" type="button" class="btn btn-ghost btn-sm">
+          New Repo
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Sidebar Navigation (Desktop) / Collapsible (Tablet & Mobile) -->
+    <nav id="primary-nav" class="sidebar hidden" aria-label="Primary navigation">
+      <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">
+        Menu
+      </button>
+      <ul id="nav-list" class="nav-list">
+        <li><button type="button" class="nav-btn active" data-view="overview">1. Overview</button></li>
+        <li><button type="button" class="nav-btn" data-view="architecture">2. Architecture</button></li>
+        <li><button type="button" class="nav-btn" data-view="workflow">3. Workflow</button></li>
+        <li><button type="button" class="nav-btn" data-view="implementation">4. Implementation</button></li>
+        <li><button type="button" class="nav-btn" data-view="report">5. Report</button></li>
+      </ul>
+    </nav>
+
+    <main id="main-content" class="main-content">
+      <!-- SCREEN A: Landing Page -->
+      <section id="view-landing" class="view view-landing active" aria-labelledby="landing-title">
+        <div class="landing-card">
+          <div class="wordmark">
+            <span class="wordmark__badge">BETA 0.1</span>
+            <h1 id="landing-title">GitHub Decoder</h1>
+          </div>
+          <p class="landing-subtitle">
+            Turn any public GitHub repository into a plain-language overview, visual architecture map,
+            animated workflow walkthrough, implementation guide, and printable PDF report.
+          </p>
+
+          <form id="repo-form" class="repo-form" novalidate>
+            <label for="repo-url-input" class="input-label">Public GitHub Repository URL</label>
+            <div class="input-row">
+              <input
+                id="repo-url-input"
+                type="url"
+                inputmode="url"
+                placeholder="https://github.com/owner/repository"
+                autocomplete="off"
+                aria-describedby="url-validation-msg"
+                required
+              />
+              <button id="btn-decode" type="submit" class="btn btn-primary">
+                Decode Repository
+              </button>
+            </div>
+            <p id="url-validation-msg" class="validation-msg" role="alert" aria-live="polite"></p>
+          </form>
+
+          <!-- Loading State -->
+          <div id="loading-panel" class="loading-panel hidden" role="status" aria-live="polite">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <div class="loading-details">
+              <p id="loading-stage" class="loading-stage">Checking repository…</p>
+              <div class="progress-track">
+                <div id="loading-progress-bar" class="progress-fill"></div>
+              </div>
+            </div>
+            <button id="btn-cancel-fetch" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+          </div>
+
+          <!-- Sample Selector -->
+          <div class="sample-section">
+            <span class="sample-label">Or explore a sample repository:</span>
+            <div class="sample-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" data-sample="eks-monitoring">
+                EKS Monitoring Stack
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sample="bedrock-summarizer">
+                Bedrock Meeting Summarizer
+              </button>
+            </div>
+          </div>
+
+          <!-- Beta Scope Notice -->
+          <div class="scope-grid" aria-label="Beta capabilities and limitations">
+            <div class="scope-box">
+              <h2>What Beta 0.1 does</h2>
+              <ul>
+                <li>Reads public GitHub metadata, recursive file trees, and small README/manifest signals.</li>
+                <li>Labels every finding as <strong>Detected</strong>, <strong>Likely</strong>, or <strong>Illustrative</strong>.</li>
+                <li>Runs 100% in your browser with no login or backend required.</li>
+              </ul>
+            </div>
+            <div class="scope-box">
+              <h2>What it cannot do yet</h2>
+              <ul>
+                <li>Access private repositories or run OAuth authentication.</li>
+                <li>Execute code or guarantee runtime call graphs.</li>
+                <li>Replace a full security audit or semantic AI code review.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN B: Repository Overview -->
+      <section id="view-overview" class="view hidden" aria-labelledby="overview-title">
+        <div class="section-header">
+          <h2 id="overview-title">Repository Overview</h2>
+          <p id="overview-description" class="section-subtitle"></p>
+        </div>
+
+        <div class="summary-cards">
+          <article class="stat-card">
+            <span class="stat-label">Primary Language</span>
+            <strong id="stat-language" class="stat-value">—</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Detected Technologies</span>
+            <strong id="stat-tech-count" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Files</span>
+            <strong id="stat-file-count" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Directories</span>
+            <strong id="stat-dir-count" class="stat-value">0</strong>
+          </article>
+        </div>
+
+        <div class="panel">
+          <h3>What this project does</h3>
+          <p id="overview-plain-explanation">Load a repository to see a plain-language summary.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>Technology Stack</h3>
+            <ul id="tech-stack-list" class="evidence-list"></ul>
+          </div>
+          <div class="panel">
+            <h3>Repository Structure Preview</h3>
+            <ul id="repo-tree-preview" class="tree-preview"></ul>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" data-goto="architecture">
+            Explore Architecture →
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN C: Architecture Explorer -->
+      <section id="view-architecture" class="view hidden" aria-labelledby="arch-title">
+        <div class="section-header">
+          <div>
+            <h2 id="arch-title">Architecture Explorer</h2>
+            <p class="section-subtitle">
+              Rule-based component map generated from repository evidence.
+            </p>
+          </div>
+          <button id="btn-arch-help" type="button" class="btn btn-ghost btn-sm" aria-expanded="false">
+            How to read this diagram
+          </button>
+        </div>
+
+        <div id="arch-help-panel" class="callout hidden">
+          Edges labeled <em>contains</em>, <em>configuration for</em>, or <em>likely depends on</em> reflect
+          structural relationships—not verified runtime execution order. Select any node (or item in the
+          accessible list) to inspect its file evidence.
+        </div>
+
+        <div class="legend" aria-label="Evidence label legend">
+          <span class="badge badge-detected">● Detected (API / file evidence)</span>
+          <span class="badge badge-likely">◐ Likely (convention / partial signal)</span>
+          <span class="badge badge-illustrative">○ Illustrative (generic example)</span>
+        </div>
+
+        <div class="explorer-layout">
+          <div class="canvas-wrapper">
+            <div class="canvas-toolbar">
+              <button id="btn-zoom-in" type="button" class="btn btn-ghost btn-sm" aria-label="Zoom in">+</button>
+              <button id="btn-zoom-out" type="button" class="btn btn-ghost btn-sm" aria-label="Zoom out">−</button>
+              <button id="btn-zoom-fit" type="button" class="btn btn-ghost btn-sm">Fit</button>
+              <button id="btn-toggle-list-view" type="button" class="btn btn-secondary btn-sm">
+                List View
+              </button>
+            </div>
+            <svg id="arch-svg" class="diagram-svg" viewBox="0 0 800 440" role="img" aria-label="Repository architecture diagram"></svg>
+            <ul id="arch-accessible-list" class="accessible-list hidden" aria-label="Architecture components list"></ul>
+          </div>
+
+          <aside id="arch-detail-panel" class="detail-panel" aria-live="polite">
+            <h3>Component Details</h3>
+            <p class="muted">Select a node on the diagram or list to inspect its evidence and purpose.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SCREEN D: Workflow Explorer -->
+      <section id="view-workflow" class="view hidden" aria-labelledby="workflow-title">
+        <div class="section-header">
+          <div>
+            <h2 id="workflow-title">Workflow Explorer</h2>
+            <p class="section-subtitle">
+              <span class="badge badge-illustrative">○ Illustrative</span>
+              Step-by-step walkthrough. Animations do not autoplay and respect reduced-motion settings.
+            </p>
+          </div>
+        </div>
+
+        <div class="workflow-controls" role="group" aria-label="Workflow playback controls">
+          <button id="wf-restart" type="button" class="btn btn-secondary btn-sm">Restart</button>
+          <button id="wf-prev" type="button" class="btn btn-secondary btn-sm">Previous</button>
+          <button id="wf-play-pause" type="button" class="btn btn-primary btn-sm">Play</button>
+          <button id="wf-next" type="button" class="btn btn-secondary btn-sm">Next</button>
+          <span id="wf-counter" class="step-counter">Step 1 of 4</span>
+        </div>
+
+        <div class="progress-track">
+          <div id="wf-progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div class="canvas-wrapper workflow-canvas">
+          <svg id="workflow-svg" class="diagram-svg" viewBox="0 0 800 260" role="img" aria-label="Workflow animation diagram"></svg>
+        </div>
+
+        <div id="wf-step-explanation" class="panel" aria-live="polite">
+          <h3>Step Explanation</h3>
+          <p class="muted">Use Play or Next to walk through the workflow stages.</p>
+        </div>
+      </section>
+
+      <!-- SCREEN E: Implementation Guide -->
+      <section id="view-implementation" class="view hidden" aria-labelledby="impl-title">
+        <div class="section-header">
+          <h2 id="impl-title">Implementation Guide</h2>
+          <p class="section-subtitle">
+            Structured walkthrough tied to detected files. Unverified example commands are explicitly labeled.
+          </p>
+        </div>
+        <ol id="implementation-steps" class="impl-list">
+          <!-- Populated dynamically into 7 numbered sections -->
+        </ol>
+      </section>
+
+      <!-- SCREEN F: Printable Report -->
+      <section id="view-report" class="view hidden" aria-labelledby="report-title">
+        <div class="section-header no-print">
+          <div>
+            <h2 id="report-title">Report</h2>
+            <p class="section-subtitle">
+              Click <strong>Print / Save PDF</strong> and choose “Save as PDF” in your browser print dialog.
+            </p>
+          </div>
+          <button id="btn-print-report" type="button" class="btn btn-primary">
+            Print / Save PDF
+          </button>
+        </div>
+
+        <article id="report-content" class="report-document">
+          <header class="report-header">
+            <h2 id="report-repo-title">GitHub Decoder Report</h2>
+            <p id="report-meta" class="muted"></p>
+          </header>
+          <div id="report-body"></div>
+          <footer class="report-footer">
+            <h3>Methodology &amp; Limitations</h3>
+            <p>
+              Generated client-side by GitHub Decoder (Beta 0.1) using the public GitHub REST API and
+              rule-based file/path heuristics. Inferred components and predefined workflows are labeled
+              as <em>Likely</em> or <em>Illustrative</em> and do not represent verified runtime execution traces.
+            </p>
+          </footer>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

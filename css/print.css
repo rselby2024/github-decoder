@@ -1,0 +1,53 @@
+/* Dedicated Print / Save as PDF layout */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt;
+  }
+
+  .repo-header,
+  .sidebar,
+  .no-print,
+  .workflow-controls,
+  .canvas-toolbar,
+  .btn,
+  .skip-link {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .view {
+    display: none !important;
+  }
+
+  #view-report {
+    display: block !important;
+  }
+
+  .report-document {
+    background: #ffffff !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .diagram-svg {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+
+  .svg-edge.animated,
+  .svg-node.active rect {
+    animation: none !important;
+    filter: none !important;
+  }
+}
